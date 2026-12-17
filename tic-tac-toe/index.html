@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Крестики-нолики</title>
+  <style>
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #f5f5f7;
+      color: #222;
+    }
+    h1 { margin: 0 0 16px; font-size: 28px; }
+    #status { margin-bottom: 16px; font-size: 20px; font-weight: 600; }
+    #board {
+      display: grid;
+      grid-template-columns: repeat(3, 100px);
+      grid-template-rows: repeat(3, 100px);
+      gap: 8px;
+    }
+    .cell {
+      width: 100px;
+      height: 100px;
+      font-size: 48px;
+      font-weight: 700;
+      background: #fff;
+      border: 2px solid #ddd;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: background .15s;
+    }
+    .cell:hover:not(:disabled) { background: #eef3ff; }
+    .cell:disabled { cursor: default; }
+    #reset {
+      margin-top: 20px;
+      padding: 10px 24px;
+      font-size: 16px;
+      border: none;
+      border-radius: 10px;
+      background: #3b82f6;
+      color: #fff;
+      cursor: pointer;
+    }
+    #reset:hover { background: #2563eb; }
+  </style>
+</head>
+<body>
+  <h1>Крестики-нолики</h1>
+  <div id="status">Ход: X</div>
+  <div id="board"></div>
+  <button id="reset">Начать заново</button>
+
+  <script>
+    const boardEl = document.getElementById('board');
+    const statusEl = document.getElementById('status');
+    const resetBtn = document.getElementById('reset');
+
+    const WIN_LINES = [
+      [0, 1, 2], [3, 4, 5], [6, 7, 8],
+      [0, 3, 6], [1, 4, 7], [2, 5, 8],
+      [0, 4, 8], [2, 4, 6]
+    ];
+
+    let board = Array(9).fill('');
+    let current = 'X';
+    let gameOver = false;
+
+    function checkResult() {
+      for (const [a, b, c] of WIN_LINES) {
+        if (board[a] && board[a] === board[b] && board[a] === board[c]) return board[a];
+      }
+      return board.every(Boolean) ? 'draw' : null;
+    }
+
+    function play(index) {
+      if (gameOver || board[index]) return;
+
+      board[index] = current;
+      const result = checkResult();
+
+      if (result === 'draw') {
+        gameOver = true;
+        statusEl.textContent = 'Ничья!';
+      } else if (result) {
+        gameOver = true;
+        statusEl.textContent = 'Победа: ' + result + '!';
+      } else {
+        current = current === 'X' ? 'O' : 'X';
+        statusEl.textContent = 'Ход: ' + current;
+      }
+
+      render();
+    }
+
+    function render() {
+      boardEl.innerHTML = '';
+
+      board.forEach((mark, index) => {
+        const cell = document.createElement('button');
+        cell.className = 'cell';
+        cell.type = 'button';
+        cell.textContent = mark;
+        cell.disabled = gameOver || Boolean(mark);
+        cell.addEventListener('click', () => play(index));
+        boardEl.appendChild(cell);
+      });
+    }
+
+    resetBtn.addEventListener('click', () => {
+      board = Array(9).fill('');
+      current = 'X';
+      gameOver = false;
+      statusEl.textContent = 'Ход: X';
+      render();
+    });
+
+    render();
+  </script>
+</body>
+</html>
